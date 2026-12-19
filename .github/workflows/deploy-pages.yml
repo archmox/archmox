@@ -42,12 +42,19 @@ jobs:
         with:
           node-version: 20
 
-      - name: Copy docs into website
+      - name: Stage docs for site and docs project
         run: |
-          mkdir -p website/docs-content
-          cp -r docs/* website/docs-content/
-          # Generate a docs index that links to the markdown files
-          # (Cloudflare Pages will serve .md as HTML)
+          # Main site: /docs/index.html links to /docs/manuals/installation.md.
+          cp -r docs/* website/docs/
+          # Docs project: the hub is at / and the canonical manual URL is /docs/manuals/installation.md.
+          mkdir -p docs-site/docs
+          cp website/docs/index.html docs-site/index.html
+          cp -r docs/* docs-site/docs/
+          cp website/_headers docs-site/_headers
+          cp website/_redirects docs-site/_redirects
+          test -s website/docs/manuals/installation.md
+          test -s docs-site/docs/manuals/installation.md
+          test -s docs-site/index.html
 
       - name: Prepare website for deployment
         run: |
@@ -75,6 +82,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Stage documentation for the main site
+        run: |
+          cp -r docs/* website/docs/
+          test -s website/docs/manuals/installation.md
+
       - name: Skip (Cloudflare secrets not configured)
         if: env.CF_ENABLED != 'true'
         run: |
@@ -88,6 +100,46 @@ jobs:
           wranglerVersion: 3.90.0
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy website/ --project-name=archmox --branch=main
+        env:
+          CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
+          CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+
+  deploy-docs:
+    name: Deploy Documentation Subdomain
+    needs: build-site
+    runs-on: ubuntu-latest
+    env:
+      CF_ENABLED: ${{ secrets.CLOUDFLARE_API_KEY != '' && secrets.CLOUDFLARE_EMAIL != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build docs subdomain content
+        run: |
+          mkdir -p docs-site/docs
+          cp website/docs/index.html docs-site/index.html
+          cp -r docs/* docs-site/docs/
+          cp website/_headers docs-site/_headers
+          cp website/_redirects docs-site/_redirects
+          test -s docs-site/docs/manuals/installation.md
+          test -s docs-site/index.html
+
+      - name: Skip (Cloudflare secrets not configured)
+        if: env.CF_ENABLED != 'true'
+        run: |
+          echo "::warning::Cloudflare secrets are not set; skipping docs Pages deployment."
+
+      - name: Deploy documentation to Cloudflare Pages
+        if: env.CF_ENABLED == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: 3.90.0
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy docs-site/ --project-name=archmox-docs --branch=main
         env:
           CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
           CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
@@ -119,7 +171,7 @@ jobs:
 
   notify:
     name: Notify Deployment Status
-    needs: [deploy-pages, deploy-subdomains]
+    needs: [deploy-pages, deploy-docs, deploy-subdomains]
     if: always()
     runs-on: ubuntu-latest
     steps:

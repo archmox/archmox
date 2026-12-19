@@ -98,9 +98,7 @@ code.block{display:block;background:var(--am-box);padding:1rem;border-radius:8px
 
 <div class="section">
 <p style="color:var(--am-dim);margin-bottom:1.5rem;text-align:center">
-Archmox brings enterprise-grade virtualization (PVE), backup (PBS), and mail gateway (PMG) to Arch Linux.
-All components are packaged as PKGBUILDs and managed via <code>pacman</code>.
-Select a document section below to expand and read inline, or use the navigation links.
+Archmox is a work-in-progress port of PVE, PBS, and PMG to Arch Linux. Package definitions and documentation are experimental; a supported binary repository and installation ISO are not currently available. Read the installation status before attempting a build.
 </p>
 </div>
 
@@ -282,7 +280,7 @@ Deep dives into the internal architecture of the Archmox stack — component lay
 <section id="manuals" class="section">
 <h2 class="section-title">Manuals</h2>
 <p style="color:var(--am-dim);font-size:0.9rem;margin-bottom:1rem">
-Installation, configuration, and maintenance manuals for running Archmox in production environments.
+Project manuals and status notes. Installation procedures are experimental and must not be treated as production-ready.
 </p>
 <div class="doc-cards">
 <div class="doc-card">
@@ -291,20 +289,14 @@ Installation, configuration, and maintenance manuals for running Archmox in prod
 <span class="toggle">&#9660;</span>
 </div>
 <div class="doc-card-body">
-<p>Complete installation guide covering all three methods: binary repository, source build, and ISO installer.</p>
+<p>Current installation status: the binary repository and ISO are not available for end users; source builds are experimental.</p>
 <p><strong>Covers:</strong></p>
 <ul>
-<li>Hardware requirements: CPU, RAM, storage, network minimums and recommendations</li>
-<li>Method 1: Binary repository setup via pacman, installing from archmox repo</li>
-<li>Method 2: Source build from PKGBUILDs, cloning repo, running build-all.sh</li>
-<li>Method 3: ISO installation (coming soon) with archiso-based guided installer</li>
-<li>Post-installation: network bridge configuration, ZFS pool creation, Ceph bootstrap</li>
-<li>Web interface access at ports 8006 (PVE/PMG) and 8007 (PBS)</li>
-<li>TLS certificate replacement for production</li>
-<li>Firewall configuration at cluster and node level</li>
-<li>Cluster setup: create cluster, add nodes, verify with pvecm</li>
-<li>Post-installation checklist for production readiness</li>
-<li>Troubleshooting: pve-cluster failures, web UI accessibility, ZFS pool import</li>
+<li>No verified signed binary repository or released ISO</li>
+<li>Experimental package builds only; the full stack is not verified</li>
+<li>Warnings about the build orchestrator and host-wide side effects</li>
+<li>Network, storage, firewall, cluster, and UI procedures are not validated for Archmox</li>
+<li>Release-readiness checks required before end-user installation</li>
 </ul>
 <div class="doc-card-tags">
 <span class="tag tag-pve">PVE</span>

@@ -2,17 +2,18 @@
 
 **Open Source Virtualization Stack for Arch Linux — sponsored by the AcreetionOS Project**
 
-Archmox ports the Proxmox ecosystem — Proxmox VE (virtualization), Proxmox Backup
-Server (backup), and Proxmox Mail Gateway (mail filtering) — to run natively on
-Arch Linux. Everything is packaged as PKGBUILDs, distributed through a binary
-pacman repository, and installable from a bootable ISO.
+Archmox is an experimental effort to port parts of the Proxmox ecosystem — Proxmox
+VE, Proxmox Backup Server, and Proxmox Mail Gateway — to Arch Linux. The repository
+contains work-in-progress PKGBUILDs, build tooling, and documentation. A supported
+binary repository and installation ISO are not currently available.
 
 ## Status
 
-Work in progress. Packaging definitions, build tooling, CI, and documentation are
-in place; package sources are pulled from their upstream repositories at build
-time. See [docs/architecture/overview.md](docs/architecture/overview.md) for the
-full stack architecture.
+Work in progress. Package definitions and build tooling are incomplete and have
+not established a supported, end-to-end installation. Treat builds as development
+experiments in a disposable Arch Linux environment. Do not use this repository as
+a production installer. See [docs/architecture/overview.md](docs/architecture/overview.md)
+for the intended architecture.
 
 ## Repository Layout
 
@@ -32,40 +33,23 @@ full stack architecture.
 | `docs/` | Architecture docs, manuals, porting guides, API references |
 | `website/`, `worker/` | Cloudflare Pages site and API worker |
 
-## Quick Start (Building Packages)
+## Development status
 
-On an Arch Linux machine or container:
+There is no end-user quick-start yet. Package recipes and `scripts/ci/build-all.sh`
+are experimental; the build script is not a safe installer and can modify host-wide
+package-manager configuration and install packages when run as root. Do not run it
+with `sudo` or on a production host. For package-development work, use a disposable
+Arch Linux environment, inspect the specific `PKGBUILD`, and build it as an
+unprivileged user with `makepkg`.
 
-```sh
-# Install toolchain
-sudo pacman -S --needed base-devel git rust cargo cmake
+Do not configure a remote repository with `SigLevel = Optional TrustAll`, do not
+run `pacman -Sy` by itself, and do not install an unverified collection of packages.
+See the [installation status and safety notes](docs/manuals/installation.md).
 
-# Build every package in dependency order
-bash scripts/ci/build-all.sh
+## ISO
 
-# Or build a single package
-bash scripts/ci/build-all.sh --only pve-cluster
-
-# Assemble the local binary repository
-bash scripts/ci/repo-add.sh
-```
-
-Packages land in `repo/`. To consume them:
-
-```ini
-[archmox]
-SigLevel = Optional TrustAll
-Server = file:///path/to/archmox/repo
-```
-
-## Building the ISO
-
-```sh
-sudo pacman -S --needed archiso
-sudo bash scripts/release/make-iso.sh --clean
-```
-
-The installer image is written to `out/`.
+A supported Archmox ISO has not been released. Image creation scripts are
+experimental and are not an installation path for end users.
 
 ## Running Tests
 
@@ -74,21 +58,12 @@ bash tests/run-tests.sh           # everything that does not need root
 sudo bash tests/run-tests.sh      # includes integration checks
 ```
 
-## Using the Repository
+## Binary Repository
 
-Add to `/etc/pacman.conf`:
-
-```ini
-[archmox]
-SigLevel = Optional TrustAll
-Server = https://cdn.archmox.acreetionos.org/repo/$arch
-```
-
-Then:
-
-```sh
-pacman -Sy archmox-proxmox-ve
-```
+The public binary repository is not ready for end-user use. Do not add its URL to
+`pacman.conf` until the project publishes a valid pacman database, package
+signatures, and trusted-key instructions. Never bypass package verification with
+`TrustAll`.
 
 ## Documentation
 
